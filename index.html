@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Oh Hell Scorecard</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#991b1b" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Oh Hell" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --surface: #ffffff;
+      --surface-alt: #fafafa;
+      --surface-elevated: #ffffff;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --text-faint: #a1a1aa;
+      --primary: #991b1b;
+      --primary-hover: #b91c1c;
+      --primary-soft: #fee2e2;
+      --primary-text: #991b1b;
+      --made-bg: #ecfdf5;
+      --made-border: #10b981;
+      --made-text: #047857;
+      --miss-bg: #fef2f2;
+      --miss-text: #b91c1c;
+      --bid-bg: #eff6ff;
+      --bid-border: #93c5fd;
+      --bid-text: #1d4ed8;
+      --dealer-bg: #fef3c7;
+      --dealer-border: #f59e0b;
+      --dealer-text: #92400e;
+      --leader-bg: #fefce8;
+      --leader-text: #a16207;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --keypad-bg: #e4e4e7;
+      --key-bg: #ffffff;
+      --key-active: #d4d4d8;
+      --key-fn-bg: #f4f4f5;
+      --header-bg: #991b1b;
+      --header-text: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 -8px 28px rgba(0, 0, 0, 0.18);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body.dark {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-alt: #1f1f23;
+      --surface-elevated: #27272a;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-faint: #71717a;
+      --primary: #dc2626;
+      --primary-hover: #ef4444;
+      --primary-soft: rgba(220, 38, 38, 0.22);
+      --primary-text: #fca5a5;
+      --made-bg: rgba(16, 185, 129, 0.18);
+      --made-border: #10b981;
+      --made-text: #34d399;
+      --miss-bg: rgba(239, 68, 68, 0.16);
+      --miss-text: #f87171;
+      --bid-bg: rgba(59, 130, 246, 0.2);
+      --bid-border: rgba(96, 165, 250, 0.5);
+      --bid-text: #93c5fd;
+      --dealer-bg: rgba(245, 158, 11, 0.2);
+      --dealer-border: #f59e0b;
+      --dealer-text: #fcd34d;
+      --leader-bg: rgba(234, 179, 8, 0.14);
+      --leader-text: #fde047;
+      --warn-bg: rgba(245, 158, 11, 0.18);
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --keypad-bg: #111114;
+      --key-bg: #27272a;
+      --key-active: #3f3f46;
+      --key-fn-bg: #1f1f23;
+      --header-bg: #18181b;
+      --header-text: #fafafa;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 -10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Top App Bar */
+    .topbar {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: calc(10px + var(--safe-top)) 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      display: inline-block;
+      margin-left: 2px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .status-dot.visible { opacity: 1; }
+    .status-dot.offline { background: #fbbf24; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 10px;
+      height: 34px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.24); }
+    .icon-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .icon-btn.square { width: 34px; padding: 0; font-size: 15px; }
+    .icon-btn.install-btn {
+      background: #f59e0b;
+      border-color: #fbbf24;
+      color: #18181b;
+      font-weight: 800;
+      display: none;
+    }
+    .icon-btn.install-btn.show { display: inline-flex; }
+
+    .subbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .subbar::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chip-btn:active { transform: scale(0.96); }
+    .chip-btn.dealer-chip {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+    }
+    .chip-btn.dealer-chip.off {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .chip-btn.new-chip {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Live Round Status Strip */
+    .round-banner {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    .rb-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .rb-top {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rb-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .rb-badge.bid-ok {
+      background: var(--bid-bg);
+      color: var(--bid-text);
+    }
+
+    .rb-badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .rb-badge.done {
+      background: var(--made-bg);
+      color: var(--made-text);
+    }
+
+    .rb-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rb-cta {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rb-cta:active { background: var(--primary-hover); transform: scale(0.97); }
+    .rb-cta.tricks-mode {
+      background: #059669;
+    }
+
+    /* Scorecard Scroll Area */
+    .board-wrap {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      background: var(--bg);
+    }
+
+    table.score-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      background: var(--surface);
+    }
+
+    .col-round { width: 52px; }
+    .col-player { min-width: 78px; }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 2px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+      padding: 7px 3px 6px;
+      vertical-align: top;
+      text-align: center;
+    }
+    thead th:last-child { border-right: none; }
+    thead th.round-th {
+      background: var(--surface-alt);
+      vertical-align: middle;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+    }
+
+    .player-header-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .player-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      max-width: 100%;
+    }
+
+    .player-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .player-total {
+      font-size: 21px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--primary-text);
+      line-height: 1.1;
+    }
+
+    th.is-leader { background: var(--leader-bg); }
+    th.is-leader .player-total { color: var(--leader-text); }
+
+    .dealer-tag {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--dealer-bg);
+      color: var(--dealer-text);
+      border: 1px solid var(--dealer-border);
+      line-height: 1.2;
+    }
+    .dealer-tag.placeholder { visibility: hidden; }
+
+    /* Body Rows */
+    tbody tr { background: var(--surface); }
+    tbody tr:nth-child(even) { background: var(--surface-alt); }
+    tbody tr.active-round-row td.round-cell {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    tbody td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0;
+      vertical-align: middle;
+      text-align: center;
+      position: relative;
+    }
+    tbody td:last-child { border-right: none; }
+
+    td.round-cell {
+      background: var(--surface-alt);
+      padding: 6px 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rc-cards {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .rc-dir {
+      font-size: 9px;
+      opacity: 0.7;
+    }
+
+    .rc-meta {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .rc-warn {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .score-cell-btn {
+      width: 100%;
+      min-height: 62px;
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 5px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-cell-btn:active { background: var(--primary-soft); }
+    .score-cell-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      z-index: 2;
+    }
+    .score-cell-btn.is-dealer-cell {
+      box-shadow: inset 0 2px 0 var(--dealer-border);
+    }
+
+    .cell-dealer-pip {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--dealer-bg);
+      border: 1px solid var(--dealer-border);
+      color: var(--dealer-text);
+      font-size: 8px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .cell-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .bid-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: var(--bid-bg);
+      color: var(--bid-text);
+      border: 1px solid var(--bid-border);
+      line-height: 1.25;
+    }
+
+    .result-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 6px;
+      line-height: 1.25;
+    }
+    .result-pill.made {
+      background: var(--made-bg);
+      color: var(--made-text);
+      border: 1px solid var(--made-border);
+    }
+    .result-pill.miss {
+      background: var(--miss-bg);
+      color: var(--miss-text);
+    }
+
+    .score-divider {
+      width: 68%;
+      max-width: 52px;
+      height: 1px;
+      background: var(--border-strong);
+    }
+
+    .running-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .empty-dash {
+      font-size: 15px;
+      color: var(--text-faint);
+    }
+
+    /* Footer / Game Complete Area */
+    .board-footer {
+      padding: 14px 12px calc(22px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .complete-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1.5px solid var(--made-border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .complete-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--made-text);
+      margin-bottom: 4px;
+    }
+    .complete-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .complete-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Built-in Oh Hell Number Picker (Zero OS Keyboard!) */
+    .picker-sheet {
+      background: var(--keypad-bg);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      padding: 8px 8px calc(10px + var(--safe-bottom));
+      flex-shrink: 0;
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .picker-sheet.open { display: flex; }
+
+    .picker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+    }
+
+    .pk-context {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pk-who {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pk-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .pk-sub.hook-warn {
+      color: var(--primary-text);
+      font-weight: 700;
+    }
+
+    .pk-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .pk-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pk-tab.active.bid {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .pk-tab.active.tricks {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .made-bid-btn {
+      width: 100%;
+      border: 1.5px solid var(--made-border);
+      background: var(--made-bg);
+      color: var(--made-text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .made-bid-btn.show { display: flex; }
+    .made-bid-btn:active { transform: scale(0.98); filter: brightness(0.95); }
+
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .num-key {
+      border: 1.5px solid transparent;
+      border-radius: 11px;
+      height: 46px;
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      background: var(--key-bg);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .num-key:active { transform: scale(0.94); background: var(--key-active); }
+    .num-key.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .num-key.selected.bid-sel {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+    .num-key.selected.tricks-sel {
+      background: #059669;
+      border-color: #059669;
+    }
+    .num-key.is-bid-hint {
+      border-color: var(--made-border);
+    }
+    .num-key.forbidden {
+      opacity: 0.38;
+      background: var(--miss-bg);
+      color: var(--miss-text);
+      text-decoration: line-through;
+      border: 1.5px dashed var(--miss-text);
+    }
+    .num-key .sub-tag {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .picker-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr 1fr;
+      gap: 6px;
+    }
+
+    .nav-key {
+      border: none;
+      border-radius: 11px;
+      height: 42px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--key-fn-bg);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+    }
+    .nav-key:active { transform: scale(0.96); background: var(--key-active); }
+    .nav-key.primary {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88dvh;
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-radius: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-x {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn.made {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+    .btn.full { width: 100%; }
+
+    .setting-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .setting-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:active { background: var(--primary-soft); }
+    .step-btn:disabled { opacity: 0.35; cursor: default; }
+    .step-val {
+      min-width: 34px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text);
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .seg-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .seg-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .schedule-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 10px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Players Editor */
+    .player-row-edit {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .player-input {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .player-input:focus { outline: none; border-color: var(--primary); }
+    .mini-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn.del {
+      color: var(--miss-text);
+      border-color: transparent;
+      background: var(--miss-bg);
+    }
+    .mini-icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+    .dealer-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .dealer-pick-btn {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dealer-pick-btn.selected {
+      background: var(--dealer-bg);
+      border-color: var(--dealer-border);
+      color: var(--dealer-text);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #18181b;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🃏</div>
+          <div class="brand-title">Oh Hell</div>
+          <span class="status-dot" id="statusDot" title="Offline Ready"></span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn install-btn" id="installBtn" type="button">⬇ Install</button>
+          <button class="icon-btn" id="undoBtn" type="button" disabled>↩ Undo</button>
+          <button class="icon-btn square" id="themeBtn" type="button" title="Toggle Dark Mode">🌙</button>
+        </div>
+      </div>
+
+      <div class="subbar">
+        <button class="chip-btn" id="settingsBtn" type="button">⚙️ Peak: 10 ↕</button>
+        <button class="chip-btn" id="playersBtn" type="button">👥 Players</button>
+        <button class="chip-btn dealer-chip" id="dealerBtn" type="button">♠ Deal: Adam</button>
+        <button class="chip-btn new-chip" id="newGameBtn" type="button">✨ New Game</button>
+      </div>
+    </header>
+
+    <!-- Live Active Round Strip -->
+    <div class="round-banner" id="roundBanner">
+      <div class="rb-info">
+        <div class="rb-top" id="rbTop">Round 1 · 1 Card</div>
+        <div class="rb-sub" id="rbSub">Tap a player to enter bids</div>
+      </div>
+      <button class="rb-cta" id="rbCta" type="button">Enter Bids</button>
+    </div>
+
+    <main class="board-wrap" id="boardWrap">
+      <table class="score-table">
+        <colgroup id="tableColGroup"></colgroup>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="board-footer" id="boardFooter"></div>
+    </main>
+
+    <!-- Custom On-Screen Bid / Tricks Picker (Zero Phone Keyboard) -->
+    <section class="picker-sheet" id="pickerSheet" aria-label="Bid and Tricks Picker">
+      <div class="picker-top">
+        <div class="pk-context">
+          <div class="pk-who" id="pkWho">Adam · Round 1 (1 card)</div>
+          <div class="pk-sub" id="pkSub">Bids: 0 / 1</div>
+        </div>
+        <div class="pk-tabs">
+          <button class="pk-tab bid active" id="tabBid" type="button">Bid</button>
+          <button class="pk-tab tricks" id="tabTricks" type="button">Tricks</button>
+        </div>
+      </div>
+
+      <button class="made-bid-btn" id="madeBidBtn" type="button">✓ Made Bid (0) → +10 pts</button>
+      <div class="num-grid" id="numGrid"></div>
+
+      <div class="picker-nav">
+        <button class="nav-key" id="pkPrev" type="button">← Prev</button>
+        <button class="nav-key" id="pkClear" type="button">Clear</button>
+        <button class="nav-key primary" id="pkNext" type="button">Next →</button>
+        <button class="nav-key" id="pkDone" type="button">Done</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Game Setup / New Game Modal -->
+  <div class="modal-backdrop" id="setupModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="setupModalTitle">New Oh Hell Game</h2>
+        <button class="modal-x" id="setupCloseX" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Players Section -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Players (<span id="setupPlayerCount">5</span>)</div>
+              <div class="setting-sub">Order clockwise around the table</div>
+            </div>
+            <button class="btn" id="setupAddPlayerBtn" type="button" style="padding:6px 10px; font-size:12px;">＋ Add</button>
+          </div>
+          <div id="setupPlayersList" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Peak Cards Section -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Play Up To (Peak Cards)</div>
+              <div class="setting-sub" id="setupMaxNote">Starts at 1 · Max for 5 players is 10</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" id="peakMinusBtn" type="button">−</button>
+              <span class="step-val" id="peakVal">10</span>
+              <button class="step-btn" id="peakPlusBtn" type="button">＋</button>
+            </div>
+          </div>
+          <div class="preset-row" id="peakPresets"></div>
+        </div>
+
+        <!-- Direction Section -->
+        <div class="setting-card">
+          <div class="setting-label">Round Structure</div>
+          <div class="seg-group">
+            <button class="seg-btn active" id="dirUpDownBtn" type="button">Up &amp; Back Down<br><span style="font-weight:600; opacity:0.8;">1 → Peak → 1</span></button>
+            <button class="seg-btn" id="dirUpOnlyBtn" type="button">Up Only<br><span style="font-weight:600; opacity:0.8;">1 → Peak</span></button>
+          </div>
+          <div class="schedule-preview" id="setupSchedulePreview"></div>
+        </div>
+
+        <!-- Screw the Dealer Toggle -->
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">"Screw the Dealer" Rule</div>
+              <div class="setting-sub">Dealer can't make total bids equal cards dealt</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setupHookToggle" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content: space-between;">
+        <button class="btn" id="setupCancelBtn" type="button">Cancel</button>
+        <button class="btn primary" id="setupStartBtn" type="button">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mid-Game Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="settingsModalTitle">Game Settings</h2>
+        <button class="modal-x" data-close="settingsModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Play Up To (Peak)</div>
+              <div class="setting-sub" id="midMaxNote">Adjust anytime without losing scores</div>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" id="midPeakMinus" type="button">−</button>
+              <span class="step-val" id="midPeakVal">10</span>
+              <button class="step-btn" id="midPeakPlus" type="button">＋</button>
+            </div>
+          </div>
+          <div class="preset-row" id="midPeakPresets"></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-label">Round Direction</div>
+          <div class="seg-group">
+            <button class="seg-btn" id="midUpDownBtn" type="button">Up &amp; Back Down<br><span style="font-weight:600; opacity:0.8;">1 → Peak → 1</span></button>
+            <button class="seg-btn" id="midUpOnlyBtn" type="button">Up Only<br><span style="font-weight:600; opacity:0.8;">1 → Peak</span></button>
+          </div>
+          <div class="schedule-preview" id="midSchedulePreview"></div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">"Screw the Dealer" Rule</div>
+              <div class="setting-sub">Flag/prevent even total bids on dealer</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="midHookToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close="settingsModal" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Players Modal (Mid-Game Rename/Reorder) -->
+  <div class="modal-backdrop" id="playersModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="playersModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="playersModalTitle">Players &amp; Seating</h2>
+        <button class="modal-x" data-close="playersModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="playersList"></div>
+      <div class="modal-foot" style="justify-content: space-between;">
+        <button class="btn" id="addPlayerBtn" type="button">＋ Add Player</button>
+        <button class="btn primary" id="savePlayersBtn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dealer Rotation Modal -->
+  <div class="modal-backdrop" id="dealerModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dealerModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="dealerModalTitle">Dealer Rotation</h2>
+        <button class="modal-x" data-close="dealerModal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Track Dealer Rotation</div>
+              <div class="setting-sub">Rotates clockwise each round; bids start left of dealer</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="dealerEnabledToggle" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+        <div id="dealerPickerWrap" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="setting-sub" id="dealerRoundNote">Tap who deals the current round:</div>
+          <div class="dealer-list" id="dealerList"></div>
+          <button class="btn full" id="advanceDealerBtn" type="button">↻ Rotate to Next Player</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn primary" data-close="dealerModal" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'oh_hell_scorecard_pwa_v1';
+      const DEFAULT_PLAYERS = ['Adam', 'Stasi', 'Kevin', 'Annie'];
+      const MIN_PLAYERS = 2;
+      const MAX_PLAYERS = 10;
+
+      function maxCardsForPlayers(n) {
+        return Math.max(1, Math.floor(52 / Math.max(MIN_PLAYERS, n)));
+      }
+
+      function buildSchedule(peak, goBackDown) {
+        const p = Math.max(1, peak);
+        const list = [];
+        for (let c = 1; c <= p; c++) list.push({ cards: c, dir: 'up' });
+        if (goBackDown && p > 1) {
+          for (let c = p - 1; c >= 1; c--) list.push({ cards: c, dir: 'down' });
+        }
+        return list;
+      }
+
+      function makeEmptyRound(cards, dir, numPlayers) {
+        return {
+          cards,
+          dir,
+          bids: new Array(numPlayers).fill(null),
+          tricks: new Array(numPlayers).fill(null)
+        };
+      }
+
+      function defaultState() {
+        const players = [...DEFAULT_PLAYERS];
+        const peak = Math.min(10, maxCardsForPlayers(players.length));
+        const schedule = buildSchedule(peak, true);
+        return {
+          players,
+          peak,
+          goBackDown: true,
+          hookRule: true,
+          dealerEnabled: true,
+          dealerStartIndex: 0,
+          darkMode: false,
+          initialized: false,
+          rounds: schedule.map(s => makeEmptyRound(s.cards, s.dir, players.length))
+        };
+      }
+
+      let state = loadState();
+      let undoStack = [];
+      let activeCell = null; // { r, p, tab: 'bid' | 'tricks' }
+      let deferredInstallPrompt = null;
+
+      // DOM Refs
+      const metaThemeColor = document.getElementById('metaThemeColor');
+      const statusDot = document.getElementById('statusDot');
+      const installBtn = document.getElementById('installBtn');
+      const undoBtn = document.getElementById('undoBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const settingsBtn = document.getElementById('settingsBtn');
+      const playersBtn = document.getElementById('playersBtn');
+      const dealerBtn = document.getElementById('dealerBtn');
+      const newGameBtn = document.getElementById('newGameBtn');
+
+      const rbTop = document.getElementById('rbTop');
+      const rbSub = document.getElementById('rbSub');
+      const rbCta = document.getElementById('rbCta');
+
+      const boardWrap = document.getElementById('boardWrap');
+      const tableColGroup = document.getElementById('tableColGroup');
+      const tableHead = document.getElementById('tableHead');
+      const tableBody = document.getElementById('tableBody');
+      const boardFooter = document.getElementById('boardFooter');
+
+      const pickerSheet = document.getElementById('pickerSheet');
+      const pkWho = document.getElementById('pkWho');
+      const pkSub = document.getElementById('pkSub');
+      const tabBid = document.getElementById('tabBid');
+      const tabTricks = document.getElementById('tabTricks');
+      const madeBidBtn = document.getElementById('madeBidBtn');
+      const numGrid = document.getElementById('numGrid');
+      const pkPrev = document.getElementById('pkPrev');
+      const pkClear = document.getElementById('pkClear');
+      const pkNext = document.getElementById('pkNext');
+      const pkDone = document.getElementById('pkDone');
+
+      // Setup Modal Refs
+      const setupModal = document.getElementById('setupModal');
+      const setupCloseX = document.getElementById('setupCloseX');
+      const setupCancelBtn = document.getElementById('setupCancelBtn');
+      const setupStartBtn = document.getElementById('setupStartBtn');
+      const setupPlayerCount = document.getElementById('setupPlayerCount');
+      const setupPlayersList = document.getElementById('setupPlayersList');
+      const setupAddPlayerBtn = document.getElementById('setupAddPlayerBtn');
+      const setupMaxNote = document.getElementById('setupMaxNote');
+      const peakMinusBtn = document.getElementById('peakMinusBtn');
+      const peakPlusBtn = document.getElementById('peakPlusBtn');
+      const peakVal = document.getElementById('peakVal');
+      const peakPresets = document.getElementById('peakPresets');
+      const dirUpDownBtn = document.getElementById('dirUpDownBtn');
+      const dirUpOnlyBtn = document.getElementById('dirUpOnlyBtn');
+      const setupSchedulePreview = document.getElementById('setupSchedulePreview');
+      const setupHookToggle = document.getElementById('setupHookToggle');
+
+      // Mid-Game Settings Refs
+      const settingsModal = document.getElementById('settingsModal');
+      const midMaxNote = document.getElementById('midMaxNote');
+      const midPeakMinus = document.getElementById('midPeakMinus');
+      const midPeakPlus = document.getElementById('midPeakPlus');
+      const midPeakVal = document.getElementById('midPeakVal');
+      const midPeakPresets = document.getElementById('midPeakPresets');
+      const midUpDownBtn = document.getElementById('midUpDownBtn');
+      const midUpOnlyBtn = document.getElementById('midUpOnlyBtn');
+      const midSchedulePreview = document.getElementById('midSchedulePreview');
+      const midHookToggle = document.getElementById('midHookToggle');
+
+      // Players & Dealer Modals
+      const playersModal = document.getElementById('playersModal');
+      const playersList = document.getElementById('playersList');
+      const addPlayerBtn = document.getElementById('addPlayerBtn');
+      const savePlayersBtn = document.getElementById('savePlayersBtn');
+
+      const dealerModal = document.getElementById('dealerModal');
+      const dealerEnabledToggle = document.getElementById('dealerEnabledToggle');
+      const dealerPickerWrap = document.getElementById('dealerPickerWrap');
+      const dealerRoundNote = document.getElementById('dealerRoundNote');
+      const dealerList = document.getElementById('dealerList');
+      const advanceDealerBtn = document.getElementById('advanceDealerBtn');
+
+      const toastEl = document.getElementById('toast');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const players = Array.isArray(parsed.players) && parsed.players.length >= MIN_PLAYERS
+            ? parsed.players.slice(0, MAX_PLAYERS).map(String)
+            : [...DEFAULT_PLAYERS];
+          const maxP = maxCardsForPlayers(players.length);
+          const peak = Math.min(maxP, Math.max(1, parseInt(parsed.peak, 10) || Math.min(10, maxP)));
+          const goBackDown = parsed.goBackDown !== undefined ? Boolean(parsed.goBackDown) : true;
+          let rounds = Array.isArray(parsed.rounds) && parsed.rounds.length > 0
+            ? parsed.rounds.map(r => {
+                const bids = Array.isArray(r.bids) ? r.bids.slice(0, players.length) : [];
+                const tricks = Array.isArray(r.tricks) ? r.tricks.slice(0, players.length) : [];
+                while (bids.length < players.length) bids.push(null);
+                while (tricks.length < players.length) tricks.push(null);
+                return {
+                  cards: Math.max(1, parseInt(r.cards, 10) || 1),
+                  dir: r.dir === 'down' ? 'down' : 'up',
+                  bids: bids.map(v => (typeof v === 'number' && Number.isFinite(v)) ? v : null),
+                  tricks: tricks.map(v => (typeof v === 'number' && Number.isFinite(v)) ? v : null)
+                };
+              })
+            : buildSchedule(peak, goBackDown).map(s => makeEmptyRound(s.cards, s.dir, players.length));
+          return {
+            players,
+            peak,
+            goBackDown,
+            hookRule: parsed.hookRule !== undefined ? Boolean(parsed.hookRule) : true,
+            dealerEnabled: parsed.dealerEnabled !== undefined ? Boolean(parsed.dealerEnabled) : true,
+            dealerStartIndex: Number.isInteger(parsed.dealerStartIndex)
+              ? ((parsed.dealerStartIndex % players.length) + players.length) % players.length
+              : 0,
+            darkMode: Boolean(parsed.darkMode),
+            initialized: Boolean(parsed.initialized),
+            rounds
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function pushUndo() {
+        undoStack.push(JSON.stringify(state));
+        if (undoStack.length > 40) undoStack.shift();
+        undoBtn.disabled = undoStack.length === 0;
+      }
+
+      function vibrate(ms = 8) {
+        if (navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle('dark', state.darkMode);
+        themeBtn.textContent = state.darkMode ? '☀️' : '🌙';
+        metaThemeColor.setAttribute('content', state.darkMode ? '#18181b' : '#991b1b');
+      }
+
+      function calcRoundPoints(bid, tricks) {
+        if (tricks === null) return null;
+        if (bid !== null && tricks === bid) return 10 + tricks;
+        return tricks;
+      }
+
+      function getDealerForRound(r) {
+        const n = state.players.length;
+        return ((state.dealerStartIndex + r) % n + n) % n;
+      }
+
+      // Seating order for bidding in round r: starts left of dealer, ends ON dealer
+      function getBiddingOrder(r) {
+        const n = state.players.length;
+        if (!state.dealerEnabled) return Array.from({ length: n }, (_, i) => i);
+        const dealer = getDealerForRound(r);
+        const order = [];
+        for (let i = 1; i <= n; i++) order.push((dealer + i) % n);
+        return order;
+      }
+
+      function getCurrentRoundIndex() {
+        for (let r = 0; r < state.rounds.length; r++) {
+          const rd = state.rounds[r];
+          if (rd.bids.some(v => v === null) || rd.tricks.some(v => v === null)) {
+            return r;
+          }
+        }
+        return state.rounds.length - 1;
+      }
+
+      function isGameComplete() {
+        return state.rounds.every(rd => rd.tricks.every(v => v !== null));
+      }
+
+      function computeTotals() {
+        const numP = state.players.length;
+        const cum = [];
+        const running = new Array(numP).fill(0);
+        const hasAny = new Array(numP).fill(false);
+
+        state.rounds.forEach(rd => {
+          const rowCum = new Array(numP).fill(null);
+          for (let p = 0; p < numP; p++) {
+            const pts = calcRoundPoints(rd.bids[p], rd.tricks[p]);
+            if (pts !== null) {
+              running[p] += pts;
+              hasAny[p] = true;
+              rowCum[p] = running[p];
+            }
+          }
+          cum.push(rowCum);
+        });
+        return { cum, totals: running, hasAny };
+      }
+
+      function getLeaders(totals, hasAny) {
+        if (!hasAny.some(Boolean)) return new Set();
+        const best = Math.max(...totals);
+        const set = new Set();
+        totals.forEach((t, i) => { if (t === best) set.add(i); });
+        return set;
+      }
+
+      // Compute forbidden bid for dealer if hookRule is ON and all other bids are filled
+      function getForbiddenBid(r, p) {
+        if (!state.hookRule || !state.dealerEnabled) return null;
+        if (getDealerForRound(r) !== p) return null;
+        const rd = state.rounds[r];
+        let otherSum = 0;
+        for (let i = 0; i < state.players.length; i++) {
+          if (i === p) continue;
+          if (rd.bids[i] === null) return null; // wait until all others bid
+          otherSum += rd.bids[i];
+        }
+        const forbidden = rd.cards - otherSum;
+        return (forbidden >= 0 && forbidden <= rd.cards) ? forbidden : null;
+      }
+
+      // Reconcile rounds array when user changes Peak or Up/Down mid-game
+      function applyScheduleUpdate(newPeak, newGoBackDown) {
+        const maxP = maxCardsForPlayers(state.players.length);
+        const clampedPeak = Math.min(maxP, Math.max(1, newPeak));
+        const newSched = buildSchedule(clampedPeak, newGoBackDown);
+        const numP = state.players.length;
+
+        // Keep existing data for rounds that already have any bids/tricks or match index
+        // Find last round index that has any entered data
+        let lastPlayedIdx = -1;
+        state.rounds.forEach((rd, idx) => {
+          if (rd.bids.some(v => v !== null) || rd.tricks.some(v => v !== null)) {
+            lastPlayedIdx = idx;
+          }
+        });
+
+        const updatedRounds = [];
+        for (let i = 0; i < newSched.length; i++) {
+          const existing = state.rounds[i];
+          if (existing && existing.cards === newSched[i].cards) {
+            updatedRounds.push({
+              cards: newSched[i].cards,
+              dir: newSched[i].dir,
+              bids: [...existing.bids],
+              tricks: [...existing.tricks]
+            });
+          } else if (existing && i <= lastPlayedIdx) {
+            // Preserve played round data even if card count changed
+            updatedRounds.push({
+              cards: newSched[i].cards,
+              dir: newSched[i].dir,
+              bids: existing.bids.map(v => (v !== null && v <= newSched[i].cards) ? v : null),
+              tricks: existing.tricks.map(v => (v !== null && v <= newSched[i].cards) ? v : null)
+            });
+          } else {
+            updatedRounds.push(makeEmptyRound(newSched[i].cards, newSched[i].dir, numP));
+          }
+        }
+
+        state.peak = clampedPeak;
+        state.goBackDown = newGoBackDown;
+        state.rounds = updatedRounds;
+
+        if (activeCell && activeCell.r >= state.rounds.length) {
+          closePicker();
+        }
+      }
+
+      function formatScheduleText(peak, goBackDown) {
+        const sched = buildSchedule(peak, goBackDown);
+        const nums = sched.map(s => s.cards);
+        let preview;
+        if (nums.length <= 13) {
+          preview = nums.join(' · ');
+        } else {
+          preview = `1 · 2 · 3 … ${peak} … 3 · 2 · 1`;
+        }
+        return `${sched.length} ${sched.length === 1 ? 'round' : 'rounds'}: ${preview}`;
+      }
+
+      function render() {
+        applyTheme();
+        const { cum, totals, hasAny } = computeTotals();
+        const leaders = getLeaders(totals, hasAny);
+        const curR = getCurrentRoundIndex();
+        const curRound = state.rounds[curR];
+        const curDealer = getDealerForRound(curR);
+        const complete = isGameComplete();
+
+        // Topbar chips
+        settingsBtn.textContent = `⚙️ Peak: ${state.peak} ${state.goBackDown ? '↕' : '↑'}`;
+        if (state.dealerEnabled) {
+          dealerBtn.classList.remove('off');
+          dealerBtn.textContent = `♠ Deal: ${state.players[curDealer]}`;
+        } else {
+          dealerBtn.classList.add('off');
+          dealerBtn.textContent = '♠ Dealer: Off';
+        }
+        undoBtn.disabled = undoStack.length === 0;
+
+        // Live Round Banner
+        if (complete) {
+          const winnerNames = [...leaders].map(i => state.players[i]).join(' & ');
+          const bestScore = Math.max(...totals);
+          rbTop.innerHTML = `Game Complete <span class="rb-badge done">🏆 ${escapeHtml(winnerNames)} (${bestScore})</span>`;
+          rbSub.textContent = state.goBackDown
+            ? `Finished all ${state.rounds.length} rounds (1 → ${state.peak} → 1)`
+            : `Reached peak of ${state.peak} cards — want to play back down to 1?`;
+          rbCta.textContent = state.goBackDown ? 'New Game' : 'Go Back Down';
+          rbCta.classList.remove('tricks-mode');
+        } else {
+          const allBidsIn = curRound.bids.every(v => v !== null);
+          const bidSum = curRound.bids.reduce((a, b) => a + (b || 0), 0);
+          const tricksEntered = curRound.tricks.filter(v => v !== null).length;
+          const tricksSum = curRound.tricks.reduce((a, b) => a + (b || 0), 0);
+          const cardsLabel = `${curRound.cards} ${curRound.cards === 1 ? 'Card' : 'Cards'}`;
+
+          let badgeHtml = '';
+          if (!allBidsIn) {
+            badgeHtml = `<span class="rb-badge bid-ok">Bids: ${bidSum} / ${curRound.cards}</span>`;
+          } else if (tricksEntered > 0 && tricksSum > curRound.cards) {
+            badgeHtml = `<span class="rb-badge warn">Tricks: ${tricksSum} / ${curRound.cards}!</span>`;
+          } else {
+            badgeHtml = `<span class="rb-badge">Bids: ${bidSum}/${curRound.cards} · Tricks: ${tricksSum}/${curRound.cards}</span>`;
+          }
+
+          rbTop.innerHTML = `Rd ${curR + 1} · ${cardsLabel} ${badgeHtml}`;
+          if (!allBidsIn) {
+            const order = getBiddingOrder(curR);
+            const nextP = order.find(i => curRound.bids[i] === null);
+            const forbidden = nextP !== undefined ? getForbiddenBid(curR, nextP) : null;
+            rbSub.textContent = forbidden !== null
+              ? `${state.players[nextP]} (Dealer) bids last — can't bid ${forbidden}`
+              : `Next to bid: ${state.players[nextP ?? 0]}${state.dealerEnabled ? ` · Dealer: ${state.players[curDealer]}` : ''}`;
+            rbCta.textContent = 'Enter Bids';
+            rbCta.classList.remove('tricks-mode');
+          } else {
+            const nextP = getBiddingOrder(curR).find(i => curRound.tricks[i] === null);
+            rbSub.textContent = `All bids locked — tap tricks taken (next: ${state.players[nextP ?? 0]})`;
+            rbCta.textContent = 'Enter Tricks';
+            rbCta.classList.add('tricks-mode');
+          }
+        }
+
+        // Table Colgroup
+        tableColGroup.innerHTML = '';
+        const colR = document.createElement('col');
+        colR.className = 'col-round';
+        tableColGroup.appendChild(colR);
+        state.players.forEach(() => {
+          const colP = document.createElement('col');
+          colP.className = 'col-player';
+          tableColGroup.appendChild(colP);
+        });
+
+        // Table Header
+        tableHead.innerHTML = '';
+        const trH = document.createElement('tr');
+        const thR = document.createElement('th');
+        thR.className = 'round-th';
+        thR.innerHTML = 'Cards<br>Dealt';
+        trH.appendChild(thR);
+
+        state.players.forEach((name, pIdx) => {
+          const th = document.createElement('th');
+          if (leaders.has(pIdx)) th.classList.add('is-leader');
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'player-header-btn';
+          btn.addEventListener('click', () => openPlayersModal(pIdx));
+
+          const nameRow = document.createElement('div');
+          nameRow.className = 'player-name-row';
+          if (leaders.has(pIdx)) {
+            const c = document.createElement('span');
+            c.textContent = '👑';
+            c.style.fontSize = '11px';
+            nameRow.appendChild(c);
+          }
+          const nSpan = document.createElement('span');
+          nSpan.className = 'player-name';
+          nSpan.textContent = name;
+          nameRow.appendChild(nSpan);
+
+          const tot = document.createElement('div');
+          tot.className = 'player-total';
+          tot.textContent = totals[pIdx];
+
+          btn.appendChild(nameRow);
+          btn.appendChild(tot);
+
+          if (state.dealerEnabled) {
+            const dTag = document.createElement('div');
+            dTag.className = 'dealer-tag' + (!complete && pIdx === curDealer ? '' : ' placeholder');
+            dTag.textContent = '♠ DEAL';
+            btn.appendChild(dTag);
+          }
+
+          th.appendChild(btn);
+          trH.appendChild(th);
+        });
+        tableHead.appendChild(trH);
+
+        // Table Body
+        tableBody.innerHTML = '';
+        state.rounds.forEach((rd, rIdx) => {
+          const tr = document.createElement('tr');
+          if (!complete && rIdx === curR) tr.classList.add('active-round-row');
+          const rDealer = getDealerForRound(rIdx);
+
+          const tdR = document.createElement('td');
+          tdR.className = 'round-cell';
+
+          const cardsDiv = document.createElement('div');
+          cardsDiv.className = 'rc-cards';
+          const dirArrow = rd.dir === 'down' ? '▼' : (rIdx > 0 || state.peak > 1 ? '▲' : '');
+          cardsDiv.innerHTML = `${rd.cards}<span class="rc-dir">${dirArrow}</span>`;
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'rc-meta';
+          const bidSum = rd.bids.reduce((a, b) => a + (b || 0), 0);
+          const anyBids = rd.bids.some(v => v !== null);
+          metaDiv.textContent = anyBids ? `B:${bidSum}` : `#${rIdx + 1}`;
+
+          tdR.appendChild(cardsDiv);
+          tdR.appendChild(metaDiv);
+
+          // Check trick sum mismatch if all tricks entered
+          if (rd.tricks.every(v => v !== null)) {
+            const tSum = rd.tricks.reduce((a, b) => a + b, 0);
+            if (tSum !== rd.cards) {
+              const w = document.createElement('div');
+              w.className = 'rc-warn';
+              w.textContent = `T:${tSum}!`;
+              w.title = `Tricks total ${tSum}, expected ${rd.cards}`;
+              tdR.appendChild(w);
+            }
+          }
+
+          tr.appendChild(tdR);
+
+          state.players.forEach((_, pIdx) => {
+            const td = document.createElement('td');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'score-cell-btn';
+
+            const isActive = activeCell && activeCell.r === rIdx && activeCell.p === pIdx;
+            if (isActive) btn.classList.add('active');
+
+            if (state.dealerEnabled && pIdx === rDealer) {
+              btn.classList.add('is-dealer-cell');
+              const pip = document.createElement('span');
+              pip.className = 'cell-dealer-pip';
+              pip.textContent = 'D';
+              btn.appendChild(pip);
+            }
+
+            const bid = rd.bids[pIdx];
+            const tricks = rd.tricks[pIdx];
+
+            if (bid === null && tricks === null) {
+              const dash = document.createElement('span');
+              dash.className = 'empty-dash';
+              dash.textContent = isActive ? '•' : '—';
+              btn.appendChild(dash);
+            } else {
+              const topRow = document.createElement('div');
+              topRow.className = 'cell-top-row';
+
+              if (bid !== null) {
+                const bp = document.createElement('span');
+                bp.className = 'bid-pill';
+                bp.textContent = `B${bid}`;
+                topRow.appendChild(bp);
+              }
+
+              if (tricks !== null) {
+                const made = bid !== null && tricks === bid;
+                const pts = calcRoundPoints(bid, tricks);
+                const rp = document.createElement('span');
+                rp.className = 'result-pill ' + (made ? 'made' : 'miss');
+                rp.textContent = made ? `✓+${pts}` : `${tricks}t`;
+                topRow.appendChild(rp);
+              }
+
+              btn.appendChild(topRow);
+
+              if (tricks !== null) {
+                const div = document.createElement('span');
+                div.className = 'score-divider';
+                const run = document.createElement('span');
+                run.className = 'running-val';
+                run.textContent = cum[rIdx][pIdx];
+                btn.appendChild(div);
+                btn.appendChild(run);
+              }
+            }
+
+            btn.addEventListener('click', () => selectCell(rIdx, pIdx));
+            td.appendChild(btn);
+            tr.appendChild(td);
+          });
+
+          tableBody.appendChild(tr);
+        });
+
+        // Footer (Game Complete card or quick info)
+        boardFooter.innerHTML = '';
+        if (complete) {
+          const winnerNames = [...leaders].map(i => state.players[i]).join(' & ');
+          const bestScore = Math.max(...totals);
+          const card = document.createElement('div');
+          card.className = 'complete-card';
+          card.innerHTML = `
+            <div class="complete-title">🏆 ${escapeHtml(winnerNames)} Wins with ${bestScore} pts!</div>
+            <div class="complete-sub">${state.goBackDown ? 'All rounds completed.' : `You finished playing up to ${state.peak}. Want to keep going back down to 1?`}</div>
+            <div class="complete-actions">
+              ${!state.goBackDown && state.peak > 1 ? '<button class="btn made" id="footerGoDownBtn" type="button">↓ Play Back Down to 1</button>' : ''}
+              <button class="btn primary" id="footerNewGameBtn" type="button">✨ Start New Game</button>
+            </div>
+          `;
+          boardFooter.appendChild(card);
+
+          const gdBtn = document.getElementById('footerGoDownBtn');
+          if (gdBtn) {
+            gdBtn.addEventListener('click', () => {
+              pushUndo();
+              applyScheduleUpdate(state.peak, true);
+              render();
+              showToast(`Added rounds ${state.peak - 1} down to 1!`);
+            });
+          }
+          document.getElementById('footerNewGameBtn').addEventListener('click', () => openSetupModal(false));
+        }
+
+        renderPicker();
+        saveState();
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      }
+
+      // Picker Logic
+      function selectCell(r, p, forceTab = null) {
+        const rd = state.rounds[r];
+        let tab = forceTab;
+        if (!tab) {
+          const allBidsIn = rd.bids.every(v => v !== null);
+          if (rd.bids[p] === null && !allBidsIn) tab = 'bid';
+          else if (allBidsIn) tab = 'tricks';
+          else tab = 'bid';
+        }
+        activeCell = { r, p, tab };
+        pickerSheet.classList.add('open');
+        vibrate(6);
+        render();
+        scrollActiveCellIntoView();
+      }
+
+      function closePicker() {
+        activeCell = null;
+        pickerSheet.classList.remove('open');
+        render();
+      }
+
+      function scrollActiveCellIntoView() {
+        requestAnimationFrame(() => {
+          const el = tableBody.querySelector('.score-cell-btn.active');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        });
+      }
+
+      function renderPicker() {
+        if (!activeCell) return;
+        const { r, p, tab } = activeCell;
+        const rd = state.rounds[r];
+        if (!rd) { closePicker(); return; }
+
+        const name = state.players[p];
+        const isDealer = state.dealerEnabled && getDealerForRound(r) === p;
+        pkWho.textContent = `${name} · Rd ${r + 1} (${rd.cards} ${rd.cards === 1 ? 'card' : 'cards'})${isDealer ? ' ♠' : ''}`;
+
+        tabBid.classList.toggle('active', tab === 'bid');
+        tabTricks.classList.toggle('active', tab === 'tricks');
+
+        const forbidden = tab === 'bid' ? getForbiddenBid(r, p) : null;
+        const bidSum = rd.bids.reduce((a, b) => a + (b || 0), 0);
+        const trickSum = rd.tricks.reduce((a, b) => a + (b || 0), 0);
+
+        pkSub.classList.remove('hook-warn');
+        if (tab === 'bid') {
+          if (forbidden !== null) {
+            pkSub.textContent = `Screw the Dealer: total bids can't equal ${rd.cards} (cannot bid ${forbidden})`;
+            pkSub.classList.add('hook-warn');
+          } else {
+            pkSub.textContent = `Round bids so far: ${bidSum} / ${rd.cards}`;
+          }
+          madeBidBtn.classList.remove('show');
+        } else {
+          const curBid = rd.bids[p];
+          pkSub.textContent = curBid !== null
+            ? `Bid was ${curBid} · Tricks entered: ${trickSum} / ${rd.cards}`
+            : `No bid set · Tricks entered: ${trickSum} / ${rd.cards}`;
+
+          if (curBid !== null) {
+            madeBidBtn.classList.add('show');
+            madeBidBtn.textContent = `✓ Made Bid (${curBid}) → +${10 + curBid} pts`;
+          } else {
+            madeBidBtn.classList.remove('show');
+          }
+        }
+
+        // Build custom 0..cards button grid (zero phone keyboard!)
+        numGrid.innerHTML = '';
+        const count = rd.cards + 1;
+        const cols = count <= 4 ? count : count <= 6 ? count : count <= 10 ? 5 : 6;
+        numGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+        const currentVal = tab === 'bid' ? rd.bids[p] : rd.tricks[p];
+        for (let n = 0; n <= rd.cards; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-key';
+
+          const isForbidden = tab === 'bid' && forbidden === n;
+          if (isForbidden) btn.classList.add('forbidden');
+
+          if (currentVal === n) {
+            btn.classList.add('selected', tab === 'bid' ? 'bid-sel' : 'tricks-sel');
+          } else if (tab === 'tricks' && rd.bids[p] === n) {
+            btn.classList.add('is-bid-hint');
+          }
+
+          btn.innerHTML = `<span>${n}</span>` +
+            (isForbidden ? `<span class="sub-tag">Hook</span>` :
+              (tab === 'tricks' && rd.bids[p] === n ? `<span class="sub-tag">Bid</span>` : ''));
+
+          btn.addEventListener('click', () => {
+            if (isForbidden) {
+              vibrate(30);
+              showToast(`Dealer can't bid ${n} (Screw the Dealer)`);
+              return;
+            }
+            setCellValue(n, true);
+          });
+          numGrid.appendChild(btn);
+        }
+      }
+
+      function setCellValue(val, autoAdvance = true) {
+        if (!activeCell) return;
+        const { r, p, tab } = activeCell;
+        const rd = state.rounds[r];
+        pushUndo();
+        if (tab === 'bid') rd.bids[p] = val;
+        else rd.tricks[p] = val;
+        vibrate(8);
+
+        if (autoAdvance) {
+          advancePicker(1);
+        } else {
+          render();
+        }
+      }
+
+      function advancePicker(dir) {
+        if (!activeCell) return;
+        const { r, p, tab } = activeCell;
+        const order = getBiddingOrder(r);
+        const pos = order.indexOf(p);
+
+        if (dir > 0) {
+          if (pos < order.length - 1) {
+            activeCell = { r, p: order[pos + 1], tab };
+          } else if (tab === 'bid') {
+            // Finished all bids for this round! Close picker so they can play the hand.
+            closePicker();
+            showToast(`Round ${r + 1} bids locked — play the hand!`);
+            return;
+          } else {
+            // Finished tricks for this round! Check trick sum and advance to next round's bids
+            const rd = state.rounds[r];
+            const tSum = rd.tricks.reduce((a, b) => a + (b || 0), 0);
+            if (rd.tricks.every(v => v !== null) && tSum !== rd.cards) {
+              showToast(`Check Round ${r + 1}: tricks sum to ${tSum} (expected ${rd.cards})`);
+            }
+            if (r + 1 < state.rounds.length) {
+              const nextOrder = getBiddingOrder(r + 1);
+              activeCell = { r: r + 1, p: nextOrder[0], tab: 'bid' };
+            } else {
+              closePicker();
+              return;
+            }
+          }
+        } else {
+          if (pos > 0) {
+            activeCell = { r, p: order[pos - 1], tab };
+          } else if (tab === 'tricks') {
+            activeCell = { r, p: order[order.length - 1], tab: 'bid' };
+          } else if (r > 0) {
+            const prevOrder = getBiddingOrder(r - 1);
+            activeCell = { r: r - 1, p: prevOrder[prevOrder.length - 1], tab: 'tricks' };
+          }
+        }
+
+        render();
+        scrollActiveCellIntoView();
+      }
+
+      tabBid.addEventListener('click', () => {
+        if (!activeCell) return;
+        activeCell.tab = 'bid';
+        vibrate(5);
+        renderPicker();
+      });
+
+      tabTricks.addEventListener('click', () => {
+        if (!activeCell) return;
+        activeCell.tab = 'tricks';
+        vibrate(5);
+        renderPicker();
+      });
+
+      madeBidBtn.addEventListener('click', () => {
+        if (!activeCell) return;
+        const curBid = state.rounds[activeCell.r].bids[activeCell.p];
+        if (curBid !== null) setCellValue(curBid, true);
+      });
+
+      pkPrev.addEventListener('click', () => { vibrate(6); advancePicker(-1); });
+      pkNext.addEventListener('click', () => { vibrate(6); advancePicker(1); });
+      pkClear.addEventListener('click', () => {
+        if (!activeCell) return;
+        const { r, p, tab } = activeCell;
+        pushUndo();
+        if (tab === 'bid') state.rounds[r].bids[p] = null;
+        else state.rounds[r].tricks[p] = null;
+        vibrate(6);
+        render();
+      });
+      pkDone.addEventListener('click', closePicker);
+
+      // Live Round CTA button
+      rbCta.addEventListener('click', () => {
+        if (isGameComplete()) {
+          if (!state.goBackDown && state.peak > 1) {
+            pushUndo();
+            applyScheduleUpdate(state.peak, true);
+            render();
+            showToast(`Added rounds ${state.peak - 1} down to 1!`);
+          } else {
+            openSetupModal(false);
+          }
+          return;
+        }
+        const curR = getCurrentRoundIndex();
+        const rd = state.rounds[curR];
+        const order = getBiddingOrder(curR);
+        const allBidsIn = rd.bids.every(v => v !== null);
+        if (!allBidsIn) {
+          const nextP = order.find(i => rd.bids[i] === null) ?? order[0];
+          selectCell(curR, nextP, 'bid');
+        } else {
+          const nextP = order.find(i => rd.tricks[i] === null) ?? order[0];
+          selectCell(curR, nextP, 'tricks');
+        }
+      });
+
+      // Topbar Actions
+      undoBtn.addEventListener('click', () => {
+        if (undoStack.length === 0) return;
+        vibrate(10);
+        state = JSON.parse(undoStack.pop());
+        if (activeCell && (activeCell.r >= state.rounds.length || activeCell.p >= state.players.length)) {
+          activeCell = null;
+          pickerSheet.classList.remove('open');
+        }
+        render();
+        showToast('Undone');
+      });
+
+      themeBtn.addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        vibrate(6);
+        render();
+      });
+
+      // Modal Helpers
+      function openModal(el) {
+        if (activeCell) closePicker();
+        el.classList.add('open');
+      }
+      function closeModal(el) {
+        el.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.close);
+          if (target) closeModal(target);
+        });
+      });
+
+      [settingsModal, playersModal, dealerModal].forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      // ==========================================
+      // NEW GAME SETUP MODAL
+      // ==========================================
+      let setupDraft = null;
+      let setupRequired = false;
+
+      function openSetupModal(isFirstRun = false) {
+        setupRequired = isFirstRun;
+        const players = [...state.players];
+        const maxP = maxCardsForPlayers(players.length);
+        setupDraft = {
+          players,
+          peak: Math.min(state.peak, maxP),
+          goBackDown: state.goBackDown,
+          hookRule: state.hookRule
+        };
+        setupCloseX.style.display = isFirstRun ? 'none' : 'inline-block';
+        setupCancelBtn.style.display = isFirstRun ? 'none' : 'inline-flex';
+        document.getElementById('setupModalTitle').textContent = isFirstRun ? 'Set Up Oh Hell' : 'New Oh Hell Game';
+        renderSetupModal();
+        openModal(setupModal);
+      }
+
+      function renderSetupModal() {
+        const n = setupDraft.players.length;
+        const maxP = maxCardsForPlayers(n);
+        if (setupDraft.peak > maxP) setupDraft.peak = maxP;
+        if (setupDraft.peak < 1) setupDraft.peak = 1;
+
+        setupPlayerCount.textContent = n;
+        setupAddPlayerBtn.disabled = n >= MAX_PLAYERS;
+        setupMaxNote.textContent = `Starts at 1 · Max for ${n} players is ${maxP} (52-card deck)`;
+        peakVal.textContent = setupDraft.peak;
+        peakMinusBtn.disabled = setupDraft.peak <= 1;
+        peakPlusBtn.disabled = setupDraft.peak >= maxP;
+
+        dirUpDownBtn.classList.toggle('active', setupDraft.goBackDown);
+        dirUpOnlyBtn.classList.toggle('active', !setupDraft.goBackDown);
+        setupHookToggle.checked = setupDraft.hookRule;
+        setupSchedulePreview.textContent = formatScheduleText(setupDraft.peak, setupDraft.goBackDown);
+
+        // Quick Peak Presets
+        const presetCandidates = [...new Set([5, 7, 10, maxP].filter(v => v >= 1 && v <= maxP))].sort((a, b) => a - b);
+        peakPresets.innerHTML = '';
+        presetCandidates.forEach(val => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-pill' + (setupDraft.peak === val ? ' active' : '');
+          btn.textContent = val === maxP ? `Max (${val})` : `Up to ${val}`;
+          btn.addEventListener('click', () => {
+            setupDraft.peak = val;
+            vibrate(5);
+            renderSetupModal();
+          });
+          peakPresets.appendChild(btn);
+        });
+
+        // Players List
+        setupPlayersList.innerHTML = '';
+        setupDraft.players.forEach((name, idx) => {
+          const row = document.createElement('div');
+          row.className = 'player-row-edit';
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'player-input';
+          inp.value = name;
+          inp.maxLength = 16;
+          inp.placeholder = `Player ${idx + 1}`;
+          inp.addEventListener('input', () => { setupDraft.players[idx] = inp.value; });
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'mini-icon-btn del';
+          del.textContent = '✕';
+          del.disabled = n <= MIN_PLAYERS;
+          del.addEventListener('click', () => {
+            setupDraft.players.splice(idx, 1);
+            const newMax = maxCardsForPlayers(setupDraft.players.length);
+            if (setupDraft.peak === maxP) setupDraft.peak = Math.min(10, newMax);
+            renderSetupModal();
+          });
+
+          row.appendChild(inp);
+          row.appendChild(del);
+          setupPlayersList.appendChild(row);
+        });
+      }
+
+      setupAddPlayerBtn.addEventListener('click', () => {
+        if (setupDraft.players.length >= MAX_PLAYERS) return;
+        const oldMax = maxCardsForPlayers(setupDraft.players.length);
+        setupDraft.players.push(`Player ${setupDraft.players.length + 1}`);
+        const newMax = maxCardsForPlayers(setupDraft.players.length);
+        if (setupDraft.peak === oldMax || setupDraft.peak > newMax) setupDraft.peak = newMax;
+        renderSetupModal();
+        const inputs = setupPlayersList.querySelectorAll('.player-input');
+        const last = inputs[inputs.length - 1];
+        if (last) { last.focus(); last.select(); }
+      });
+
+      peakMinusBtn.addEventListener('click', () => {
+        if (setupDraft.peak > 1) { setupDraft.peak--; vibrate(5); renderSetupModal(); }
+      });
+      peakPlusBtn.addEventListener('click', () => {
+        const maxP = maxCardsForPlayers(setupDraft.players.length);
+        if (setupDraft.peak < maxP) { setupDraft.peak++; vibrate(5); renderSetupModal(); }
+      });
+
+      dirUpDownBtn.addEventListener('click', () => { setupDraft.goBackDown = true; vibrate(5); renderSetupModal(); });
+      dirUpOnlyBtn.addEventListener('click', () => { setupDraft.goBackDown = false; vibrate(5); renderSetupModal(); });
+      setupHookToggle.addEventListener('change', () => { setupDraft.hookRule = setupHookToggle.checked; });
+
+      setupCloseX.addEventListener('click', () => { if (!setupRequired) closeModal(setupModal); });
+      setupCancelBtn.addEventListener('click', () => { if (!setupRequired) closeModal(setupModal); });
+      setupModal.addEventListener('click', (e) => { if (e.target === setupModal && !setupRequired) closeModal(setupModal); });
+
+      setupStartBtn.addEventListener('click', () => {
+        if (state.initialized) pushUndo();
+        const cleanPlayers = setupDraft.players.map((nm, i) => nm.trim() || `Player ${i + 1}`);
+        const maxP = maxCardsForPlayers(cleanPlayers.length);
+        const peak = Math.min(maxP, Math.max(1, setupDraft.peak));
+        const sched = buildSchedule(peak, setupDraft.goBackDown);
+
+        // Rotate starting dealer on fresh game if keeping same players
+        let nextDealerStart = 0;
+        if (state.initialized && state.dealerEnabled) {
+          nextDealerStart = (state.dealerStartIndex + 1) % cleanPlayers.length;
+        }
+
+        state.players = cleanPlayers;
+        state.peak = peak;
+        state.goBackDown = setupDraft.goBackDown;
+        state.hookRule = setupDraft.hookRule;
+        state.dealerStartIndex = nextDealerStart;
+        state.initialized = true;
+        state.rounds = sched.map(s => makeEmptyRound(s.cards, s.dir, cleanPlayers.length));
+
+        closeModal(setupModal);
+        render();
+        showToast(`Game ready: ${sched.length} rounds (up to ${peak})`);
+      });
+
+      newGameBtn.addEventListener('click', () => openSetupModal(false));
+
+      // ==========================================
+      // MID-GAME SETTINGS MODAL
+      // ==========================================
+      function renderSettingsModal() {
+        const maxP = maxCardsForPlayers(state.players.length);
+        midMaxNote.textContent = `Max for ${state.players.length} players is ${maxP} · Keeps played scores`;
+        midPeakVal.textContent = state.peak;
+        midPeakMinus.disabled = state.peak <= 1;
+        midPeakPlus.disabled = state.peak >= maxP;
+        midUpDownBtn.classList.toggle('active', state.goBackDown);
+        midUpOnlyBtn.classList.toggle('active', !state.goBackDown);
+        midHookToggle.checked = state.hookRule;
+        midSchedulePreview.textContent = formatScheduleText(state.peak, state.goBackDown);
+
+        const presets = [...new Set([5, 7, 10, maxP].filter(v => v >= 1 && v <= maxP))].sort((a, b) => a - b);
+        midPeakPresets.innerHTML = '';
+        presets.forEach(val => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'preset-pill' + (state.peak === val ? ' active' : '');
+          btn.textContent = val === maxP ? `Max (${val})` : `Up to ${val}`;
+          btn.addEventListener('click', () => {
+            pushUndo();
+            applyScheduleUpdate(val, state.goBackDown);
+            vibrate(6);
+            render();
+            renderSettingsModal();
+          });
+          midPeakPresets.appendChild(btn);
+        });
+      }
+
+      settingsBtn.addEventListener('click', () => {
+        renderSettingsModal();
+        openModal(settingsModal);
+      });
+
+      midPeakMinus.addEventListener('click', () => {
+        if (state.peak <= 1) return;
+        pushUndo();
+        applyScheduleUpdate(state.peak - 1, state.goBackDown);
+        vibrate(6);
+        render();
+        renderSettingsModal();
+      });
+
+      midPeakPlus.addEventListener('click', () => {
+        const maxP = maxCardsForPlayers(state.players.length);
+        if (state.peak >= maxP) return;
+        pushUndo();
+        applyScheduleUpdate(state.peak + 1, state.goBackDown);
+        vibrate(6);
+        render();
+        renderSettingsModal();
+      });
+
+      midUpDownBtn.addEventListener('click', () => {
+        if (state.goBackDown) return;
+        pushUndo();
+        applyScheduleUpdate(state.peak, true);
+        vibrate(6);
+        render();
+        renderSettingsModal();
+      });
+
+      midUpOnlyBtn.addEventListener('click', () => {
+        if (!state.goBackDown) return;
+        pushUndo();
+        applyScheduleUpdate(state.peak, false);
+        vibrate(6);
+        render();
+        renderSettingsModal();
+      });
+
+      midHookToggle.addEventListener('change', () => {
+        pushUndo();
+        state.hookRule = midHookToggle.checked;
+        render();
+      });
+
+      // ==========================================
+      // MID-GAME PLAYERS MODAL
+      // ==========================================
+      let draftPlayers = [];
+      function openPlayersModal(focusIndex = -1) {
+        draftPlayers = state.players.map((name, idx) => ({ name, origIndex: idx }));
+        renderPlayersEditor();
+        openModal(playersModal);
+        if (focusIndex >= 0) {
+          requestAnimationFrame(() => {
+            const inputs = playersList.querySelectorAll('.player-input');
+            if (inputs[focusIndex]) { inputs[focusIndex].focus(); inputs[focusIndex].select(); }
+          });
+        }
+      }
+
+      function renderPlayersEditor() {
+        playersList.innerHTML = '';
+        draftPlayers.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'player-row-edit';
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.className = 'player-input';
+          inp.value = p.name;
+          inp.maxLength = 16;
+          inp.placeholder = `Player ${idx + 1}`;
+          inp.addEventListener('input', () => { p.name = inp.value; });
+
+          const up = document.createElement('button');
+          up.type = 'button';
+          up.className = 'mini-icon-btn';
+          up.textContent = '↑';
+          up.disabled = idx === 0;
+          up.addEventListener('click', () => {
+            [draftPlayers[idx - 1], draftPlayers[idx]] = [draftPlayers[idx], draftPlayers[idx - 1]];
+            renderPlayersEditor();
+          });
+
+          const dn = document.createElement('button');
+          dn.type = 'button';
+          dn.className = 'mini-icon-btn';
+          dn.textContent = '↓';
+          dn.disabled = idx === draftPlayers.length - 1;
+          dn.addEventListener('click', () => {
+            [draftPlayers[idx + 1], draftPlayers[idx]] = [draftPlayers[idx], draftPlayers[idx + 1]];
+            renderPlayersEditor();
+          });
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'mini-icon-btn del';
+          del.textContent = '✕';
+          del.disabled = draftPlayers.length <= MIN_PLAYERS;
+          del.addEventListener('click', () => {
+            draftPlayers.splice(idx, 1);
+            renderPlayersEditor();
+          });
+
+          row.appendChild(inp);
+          row.appendChild(up);
+          row.appendChild(dn);
+          row.appendChild(del);
+          playersList.appendChild(row);
+        });
+        addPlayerBtn.disabled = draftPlayers.length >= MAX_PLAYERS;
+      }
+
+      playersBtn.addEventListener('click', () => openPlayersModal());
+
+      addPlayerBtn.addEventListener('click', () => {
+        if (draftPlayers.length >= MAX_PLAYERS) return;
+        draftPlayers.push({ name: `Player ${draftPlayers.length + 1}`, origIndex: -1 });
+        renderPlayersEditor();
+        const inputs = playersList.querySelectorAll('.player-input');
+        const last = inputs[inputs.length - 1];
+        if (last) { last.focus(); last.select(); }
+      });
+
+      savePlayersBtn.addEventListener('click', () => {
+        pushUndo();
+        const newPlayers = draftPlayers.map((p, i) => p.name.trim() || `Player ${i + 1}`);
+        state.rounds = state.rounds.map(rd => ({
+          cards: rd.cards,
+          dir: rd.dir,
+          bids: draftPlayers.map(p => (p.origIndex >= 0 ? rd.bids[p.origIndex] : null)),
+          tricks: draftPlayers.map(p => (p.origIndex >= 0 ? rd.tricks[p.origIndex] : null))
+        }));
+        state.players = newPlayers;
+        state.dealerStartIndex = state.dealerStartIndex % newPlayers.length;
+        const maxP = maxCardsForPlayers(newPlayers.length);
+        if (state.peak > maxP) applyScheduleUpdate(maxP, state.goBackDown);
+        closeModal(playersModal);
+        render();
+        showToast('Players updated');
+      });
+
+      // ==========================================
+      // DEALER MODAL
+      // ==========================================
+      function renderDealerModal() {
+        dealerEnabledToggle.checked = state.dealerEnabled;
+        dealerPickerWrap.style.display = state.dealerEnabled ? 'flex' : 'none';
+        const curR = getCurrentRoundIndex();
+        const curDealer = getDealerForRound(curR);
+        dealerRoundNote.textContent = `Who is dealing Round ${curR + 1} (${state.rounds[curR].cards} cards)?`;
+
+        dealerList.innerHTML = '';
+        state.players.forEach((name, pIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dealer-pick-btn' + (pIdx === curDealer ? ' selected' : '');
+          btn.innerHTML = `<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(name)}</span><span>${pIdx === curDealer ? '♠' : ''}</span>`;
+          btn.addEventListener('click', () => {
+            pushUndo();
+            const n = state.players.length;
+            state.dealerStartIndex = ((pIdx - curR) % n + n) % n;
+            vibrate(8);
+            render();
+            renderDealerModal();
+          });
+          dealerList.appendChild(btn);
+        });
+      }
+
+      dealerBtn.addEventListener('click', () => {
+        renderDealerModal();
+        openModal(dealerModal);
+      });
+
+      dealerEnabledToggle.addEventListener('change', () => {
+        pushUndo();
+        state.dealerEnabled = dealerEnabledToggle.checked;
+        render();
+        renderDealerModal();
+      });
+
+      advanceDealerBtn.addEventListener('click', () => {
+        pushUndo();
+        state.dealerStartIndex = (state.dealerStartIndex + 1) % state.players.length;
+        vibrate(8);
+        render();
+        renderDealerModal();
+      });
+
+      // ==========================================
+      // PWA INSTALL & SERVICE WORKER
+      // ==========================================
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.add('show');
+      });
+
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.remove('show');
+          showToast('Installing Oh Hell app...');
+        }
+        deferredInstallPrompt = null;
+      });
+
+      window.addEventListener('appinstalled', () => {
+        installBtn.classList.remove('show');
+        showToast('Oh Hell installed!');
+      });
+
+      function updateOnlineDot() {
+        if (!navigator.onLine) {
+          statusDot.classList.add('visible', 'offline');
+          statusDot.title = 'Offline Mode (Saving Locally)';
+        } else {
+          statusDot.classList.remove('offline');
+          statusDot.title = 'Offline Ready';
+        }
+      }
+
+      window.addEventListener('online', updateOnlineDot);
+      window.addEventListener('offline', updateOnlineDot);
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(() => {
+              statusDot.classList.add('visible');
+              updateOnlineDot();
+            })
+            .catch(() => {});
+        });
+      }
+
+      // Initial render & first-launch setup menu
+      render();
+      updateOnlineDot();
+      if (!state.initialized) {
+        openSetupModal(true);
+      }
+    })();
+  </script>
+</body>
+</html>
