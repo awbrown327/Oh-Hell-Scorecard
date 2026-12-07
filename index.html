@@ -499,11 +499,72 @@
       margin-top: 2px;
       font-size: 9px;
       font-weight: 800;
-      padding: 1px 4px;
-      border-radius: 4px;
+      padding: 2px 5px;
+      border-radius: 5px;
       background: var(--warn-bg);
       color: var(--warn-text);
       border: 1px solid var(--warn-border);
+      cursor: pointer;
+      line-height: 1.1;
+    }
+    .rc-warn:active { transform: scale(0.94); }
+
+    .mismatch-summary {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .mismatch-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mismatch-item {
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      text-align: left;
+    }
+    .mismatch-item:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .mismatch-item.highlight {
+      border-color: var(--warn-border);
+      background: var(--warn-bg);
+    }
+    .mismatch-p-name {
+      font-size: 13px;
+      font-weight: 800;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mismatch-p-bid {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .mismatch-p-val {
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text);
+      flex-shrink: 0;
     }
 
     .score-cell-btn {
@@ -1375,6 +1436,25 @@
     </div>
   </div>
 
+  <!-- Trick Total Mismatch Warning Modal -->
+  <div class="modal-backdrop" id="mismatchModal">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mismatchModalTitle">
+      <div class="modal-head">
+        <h2 class="modal-title" id="mismatchModalTitle">⚠️ Double Check Scores</h2>
+        <button class="modal-x" id="mismatchCloseX" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="mismatch-summary" id="mismatchSummary"></div>
+        <div class="setting-sub">Tap any player below to edit their tricks:</div>
+        <div class="mismatch-list" id="mismatchList"></div>
+      </div>
+      <div class="modal-foot" style="justify-content: space-between;">
+        <button class="btn" id="mismatchKeepBtn" type="button">Keep Anyway</button>
+        <button class="btn primary" id="mismatchFixBtn" type="button">Fix Round</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1504,6 +1584,13 @@
       const dealerRoundNote = document.getElementById('dealerRoundNote');
       const dealerList = document.getElementById('dealerList');
       const advanceDealerBtn = document.getElementById('advanceDealerBtn');
+
+      const mismatchModal = document.getElementById('mismatchModal');
+      const mismatchCloseX = document.getElementById('mismatchCloseX');
+      const mismatchSummary = document.getElementById('mismatchSummary');
+      const mismatchList = document.getElementById('mismatchList');
+      const mismatchKeepBtn = document.getElementById('mismatchKeepBtn');
+      const mismatchFixBtn = document.getElementById('mismatchFixBtn');
 
       const toastEl = document.getElementById('toast');
 
@@ -1643,6 +1730,29 @@
       }
 
       // Compute forbidden bid for dealer if hookRule is ON and all other bids are filled
+      // Returns mismatch details if entered tricks exceed cards dealt,
+      // or if all tricks are entered and don't equal cards dealt.
+      function getTrickMismatch(r) {
+        const rd = state.rounds[r];
+        if (!rd) return null;
+        const enteredCount = rd.tricks.filter(v => v !== null).length;
+        if (enteredCount === 0) return null;
+        const allEntered = enteredCount === rd.tricks.length;
+        const sum = rd.tricks.reduce((a, b) => a + (b || 0), 0);
+        const over = sum > rd.cards;
+        const under = allEntered && sum < rd.cards;
+        if (!over && !under) return null;
+        return {
+          r,
+          cards: rd.cards,
+          sum,
+          diff: sum - rd.cards,
+          allEntered,
+          over,
+          under
+        };
+      }
+
       function getForbiddenBid(r, p) {
         if (!state.hookRule || !state.dealerEnabled) return null;
         if (getDealerForRound(r) !== p) return null;
@@ -1701,7 +1811,7 @@
         state.rounds = updatedRounds;
 
         if (activeCell && activeCell.r >= state.rounds.length) {
-          closePicker();
+          closePicker(true);
         }
       }
 
@@ -1865,16 +1975,19 @@
           tdR.appendChild(cardsDiv);
           tdR.appendChild(metaDiv);
 
-          // Check trick sum mismatch if all tricks entered
-          if (rd.tricks.every(v => v !== null)) {
-            const tSum = rd.tricks.reduce((a, b) => a + b, 0);
-            if (tSum !== rd.cards) {
-              const w = document.createElement('div');
-              w.className = 'rc-warn';
-              w.textContent = `T:${tSum}!`;
-              w.title = `Tricks total ${tSum}, expected ${rd.cards}`;
-              tdR.appendChild(w);
-            }
+          // Check trick sum mismatch (over-count mid-round OR wrong total when complete)
+          const mismatch = getTrickMismatch(rIdx);
+          if (mismatch) {
+            const w = document.createElement('button');
+            w.type = 'button';
+            w.className = 'rc-warn';
+            w.textContent = `⚠ ${mismatch.sum}/${mismatch.cards}`;
+            w.title = `Tricks total ${mismatch.sum}, expected ${mismatch.cards} — tap to double check`;
+            w.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openMismatchModal(rIdx, null, false);
+            });
+            tdR.appendChild(w);
           }
 
           tr.appendChild(tdR);
@@ -1999,10 +2112,17 @@
         scrollActiveCellIntoView();
       }
 
-      function closePicker() {
+      function closePicker(skipMismatchCheck = false) {
+        const closingCell = activeCell;
         activeCell = null;
         pickerSheet.classList.remove('open');
         render();
+
+        if (!skipMismatchCheck && closingCell && closingCell.tab === 'tricks') {
+          if (getTrickMismatch(closingCell.r)) {
+            openMismatchModal(closingCell.r, closingCell.p, false);
+          }
+        }
       }
 
       function scrollActiveCellIntoView() {
@@ -2016,7 +2136,7 @@
         if (!activeCell) return;
         const { r, p, tab } = activeCell;
         const rd = state.rounds[r];
-        if (!rd) { closePicker(); return; }
+        if (!rd) { closePicker(true); return; }
 
         const name = state.players[p];
         const isDealer = state.dealerEnabled && getDealerForRound(r) === p;
@@ -2040,9 +2160,20 @@
           madeBidBtn.classList.remove('show');
         } else {
           const curBid = rd.bids[p];
-          pkSub.textContent = curBid !== null
-            ? `Bid was ${curBid} · Tricks entered: ${trickSum} / ${rd.cards}`
-            : `No bid set · Tricks entered: ${trickSum} / ${rd.cards}`;
+          const remaining = rd.cards - trickSum;
+          const allTricksIn = rd.tricks.every(v => v !== null);
+          if (trickSum > rd.cards) {
+            pkSub.textContent = `⚠️ Tricks total ${trickSum} / ${rd.cards} (${trickSum - rd.cards} too many!)`;
+            pkSub.classList.add('hook-warn');
+          } else if (allTricksIn && trickSum < rd.cards) {
+            pkSub.textContent = `⚠️ Tricks total ${trickSum} / ${rd.cards} (${rd.cards - trickSum} missing!)`;
+            pkSub.classList.add('hook-warn');
+          } else {
+            const leftNote = remaining === 0 ? 'all assigned' : `${remaining} left`;
+            pkSub.textContent = curBid !== null
+              ? `Bid: ${curBid} · Tricks: ${trickSum} / ${rd.cards} (${leftNote})`
+              : `No bid set · Tricks: ${trickSum} / ${rd.cards} (${leftNote})`;
+          }
 
           if (curBid !== null) {
             madeBidBtn.classList.add('show');
@@ -2098,6 +2229,20 @@
         else rd.tricks[p] = val;
         vibrate(8);
 
+        // Immediately catch impossible trick totals (over the round's total tricks,
+        // or wrong total once every player's tricks are entered)
+        if (tab === 'tricks') {
+          const mismatch = getTrickMismatch(r);
+          if (mismatch) {
+            const order = getBiddingOrder(r);
+            const isLast = order.indexOf(p) === order.length - 1;
+            render();
+            vibrate([20, 40, 20]);
+            openMismatchModal(r, p, isLast);
+            return;
+          }
+        }
+
         if (autoAdvance) {
           advancePicker(1);
         } else {
@@ -2116,21 +2261,22 @@
             activeCell = { r, p: order[pos + 1], tab };
           } else if (tab === 'bid') {
             // Finished all bids for this round! Close picker so they can play the hand.
-            closePicker();
+            closePicker(true);
             showToast(`Round ${r + 1} bids locked — play the hand!`);
             return;
           } else {
-            // Finished tricks for this round! Check trick sum and advance to next round's bids
-            const rd = state.rounds[r];
-            const tSum = rd.tricks.reduce((a, b) => a + (b || 0), 0);
-            if (rd.tricks.every(v => v !== null) && tSum !== rd.cards) {
-              showToast(`Check Round ${r + 1}: tricks sum to ${tSum} (expected ${rd.cards})`);
+            // Finished tricks for this round! Check trick sum before advancing
+            if (getTrickMismatch(r)) {
+              render();
+              vibrate([20, 40, 20]);
+              openMismatchModal(r, p, true);
+              return;
             }
             if (r + 1 < state.rounds.length) {
               const nextOrder = getBiddingOrder(r + 1);
               activeCell = { r: r + 1, p: nextOrder[0], tab: 'bid' };
             } else {
-              closePicker();
+              closePicker(true);
               return;
             }
           }
@@ -2148,6 +2294,82 @@
         render();
         scrollActiveCellIntoView();
       }
+
+      // ==========================================
+      // TRICK TOTAL MISMATCH POP-UP MODAL
+      // ==========================================
+      let mismatchContext = null; // { r, focusP, advanceAfter }
+
+      function openMismatchModal(r, focusP = null, advanceAfter = false) {
+        const mm = getTrickMismatch(r);
+        if (!mm) return;
+        mismatchContext = { r, focusP, advanceAfter };
+
+        const rd = state.rounds[r];
+        const trickWord = mm.cards === 1 ? 'trick' : 'tricks';
+        if (mm.over) {
+          const extra = mm.sum - mm.cards;
+          mismatchSummary.innerHTML =
+            `Scores don't add up for <strong>Round ${r + 1}</strong>.<br>` +
+            `There ${mm.cards === 1 ? 'is' : 'are'} only <strong>${mm.cards} ${trickWord}</strong> to win, ` +
+            `but the tricks entered add up to <strong>${mm.sum}</strong> (<strong>${extra} too many</strong>).`;
+        } else {
+          const missing = mm.cards - mm.sum;
+          mismatchSummary.innerHTML =
+            `Scores don't add up for <strong>Round ${r + 1}</strong>.<br>` +
+            `There ${mm.cards === 1 ? 'is' : 'are'} <strong>${mm.cards} ${trickWord}</strong> in this round, ` +
+            `but the tricks entered only add up to <strong>${mm.sum}</strong> (<strong>${missing} missing</strong>).`;
+        }
+
+        mismatchList.innerHTML = '';
+        state.players.forEach((name, pIdx) => {
+          const tVal = rd.tricks[pIdx];
+          const bVal = rd.bids[pIdx];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mismatch-item' + (mm.over && tVal > 0 ? ' highlight' : '');
+          btn.innerHTML =
+            `<div style="min-width:0;">` +
+              `<div class="mismatch-p-name">${escapeHtml(name)}</div>` +
+              `<div class="mismatch-p-bid">${bVal !== null ? `Bid ${bVal}` : 'No bid'}</div>` +
+            `</div>` +
+            `<div class="mismatch-p-val">${tVal !== null ? tVal : '—'}</div>`;
+          btn.addEventListener('click', () => {
+            closeModal(mismatchModal);
+            selectCell(r, pIdx, 'tricks');
+          });
+          mismatchList.appendChild(btn);
+        });
+
+        mismatchFixBtn.textContent = `Fix Round ${r + 1}`;
+        openModal(mismatchModal);
+      }
+
+      function dismissMismatch(keepAndAdvance) {
+        const ctx = mismatchContext;
+        mismatchContext = null;
+        closeModal(mismatchModal);
+        if (!ctx) return;
+        if (keepAndAdvance && ctx.advanceAfter && ctx.r + 1 < state.rounds.length) {
+          const nextOrder = getBiddingOrder(ctx.r + 1);
+          selectCell(ctx.r + 1, nextOrder[0], 'bid');
+        }
+      }
+
+      mismatchFixBtn.addEventListener('click', () => {
+        const ctx = mismatchContext;
+        mismatchContext = null;
+        closeModal(mismatchModal);
+        if (!ctx) return;
+        const targetP = ctx.focusP !== null ? ctx.focusP : getBiddingOrder(ctx.r)[0];
+        selectCell(ctx.r, targetP, 'tricks');
+      });
+
+      mismatchKeepBtn.addEventListener('click', () => dismissMismatch(true));
+      mismatchCloseX.addEventListener('click', () => dismissMismatch(false));
+      mismatchModal.addEventListener('click', (e) => {
+        if (e.target === mismatchModal) dismissMismatch(false);
+      });
 
       tabBid.addEventListener('click', () => {
         if (!activeCell) return;
@@ -2180,7 +2402,7 @@
         vibrate(6);
         render();
       });
-      pkDone.addEventListener('click', closePicker);
+      pkDone.addEventListener('click', () => closePicker(false));
 
       // Live Round CTA button
       rbCta.addEventListener('click', () => {
@@ -2229,7 +2451,7 @@
 
       // Modal Helpers
       function openModal(el) {
-        if (activeCell) closePicker();
+        if (activeCell) closePicker(true);
         el.classList.add('open');
       }
       function closeModal(el) {
